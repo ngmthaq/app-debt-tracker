@@ -114,8 +114,7 @@ export default function EditTransactionModal({
                   <h4 className="text-xs font-bold uppercase tracking-wide">Confirm Deletion</h4>
                   <p className="text-xs mt-1 leading-relaxed text-rose-700 font-medium">
                     Are you sure you want to permanently delete this transaction? This will
-                    recalculate the debtor&apos;s outstanding balance and sync with Sheets. This
-                    action cannot be undone.
+                    recalculate the debtor&apos;s outstanding balance. This action cannot be undone.
                   </p>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 # Debt Tracker
 
-A mobile-first PWA for tracking personal loans and debts. Stores data either in **Google Sheets** (via a Google Apps Script backend) or fully offline in **localStorage**. Hosted on Firebase Hosting.
+A mobile-first PWA for tracking personal loans and debts. Sign in with email and password; each user's records live in **Cloud Firestore** and sync live across devices. Works offline. Hosted on Firebase Hosting.
 
 ---
 
@@ -10,7 +10,7 @@ A mobile-first PWA for tracking personal loans and debts. Stores data either in 
 - **State:** Zustand
 - **Animations:** Motion (motion/react)
 - **PWA:** vite-plugin-pwa (Workbox)
-- **Backend:** Google Apps Script Web App → Google Sheets
+- **Backend:** Firebase Authentication + Cloud Firestore
 - **Hosting:** Firebase Hosting
 
 ---
@@ -19,7 +19,7 @@ A mobile-first PWA for tracking personal loans and debts. Stores data either in 
 
 - [Node.js](https://nodejs.org/) v18+
 - [Firebase CLI](https://firebase.google.com/docs/cli): `npm install -g firebase-tools`
-- A Google account (for Google Sheets + Firebase)
+- A Google account (for Firebase)
 
 ---
 
@@ -39,50 +39,26 @@ npm install
 npm run dev
 ```
 
-The app starts at `http://localhost:3000`. On first load it runs in **Demo / Local Mode** — all data is stored in `localStorage` with pre-populated sample entries. No Google Sheets or Firebase setup is required to use this mode.
+The app starts at `http://localhost:3000`. It needs the Firebase config from section 3 in `.env.local` before it will start.
 
 ---
 
-## 3. Google Apps Script Setup (optional — for Sheets sync)
+## 3. Firebase Config
 
-The Sheets integration uses a Google Apps Script Web App as a lightweight REST backend.
+1. In the [Firebase console](https://console.firebase.google.com), open **Build → Authentication → Sign-in method** and enable **Email/Password**.
+   Then open **Authentication → Users → Add user** and add your own email and password. Also turn off **Authentication → Settings → User actions → Enable create (sign-up)** so nobody else can register.
+2. Open **Build → Firestore Database** and create a database.
+3. Copy `.env.example` to `.env.local` and fill in the values from **Project settings → Your apps → Web app**.
+4. For deploys from GitHub Actions, add the same 6 `VITE_FIREBASE_*` keys as repository secrets.
+5. Deploy the security rules (each user can only read and write `users/{their uid}/**`):
 
-### 3a. Create the Google Sheet
-
-1. Go to [sheets.google.com](https://sheets.google.com) and create a new spreadsheet.
-2. Name it anything you like (e.g. `Debt Tracker`).
-
-### 3b. Open the Apps Script editor
-
-1. In the spreadsheet, go to **Extensions → Apps Script**.
-2. Delete any existing code in the editor.
-
-### 3c. Paste the script
-
-Copy the full script from `src/configs/appsScriptSource.ts` (the string inside `APPS_SCRIPT_CODE`), then paste it into the Apps Script editor and save (Ctrl+S / ⌘S).
-
-> The script automatically creates a `Transactions` sheet with the correct column headers (`ID`, `Name`, `Amount`, `Note`, `Type`, `CreatedAt`) on first run.
-
-### 3d. Deploy as a Web App
-
-1. Click **Deploy → New deployment**.
-2. Click the gear icon next to **Type** and select **Web app**.
-3. Set **Execute as:** `Me`.
-4. Set **Who has access:** `Anyone`.
-5. Click **Deploy** and authorize the requested permissions.
-6. Copy the **Web App URL** — you will paste this into the app's Configs screen.
-
-### 3e. Connect the app
-
-1. Open the app and tap **Configs** (top-right).
-2. Paste the Web App URL and toggle off Local Mode.
-3. Tap Save — the app will sync to your sheet immediately.
-
-> **Re-deploy after script changes:** Any time you edit the Apps Script, go to **Deploy → Manage deployments**, select the deployment, click the edit (pencil) icon, choose **New version**, and click **Deploy**.
+```bash
+firebase deploy --only firestore:rules
+```
 
 ---
 
-## 4. Firebase Setup
+## 4. Firebase Hosting Setup
 
 ### 4a. Create a Firebase project
 
@@ -162,21 +138,23 @@ npm run build && firebase deploy --only hosting
 ```
 src/
 ├── configs/
-│   ├── api.ts              # Fetch wrappers for the Apps Script Web App
-│   ├── appsScriptSource.ts # Full Google Apps Script source (copy-paste into GAS editor)
+│   ├── firebase.ts         # Firebase app, Auth and Firestore setup
+│   ├── firestore.ts        # Firestore reads and writes
 │   └── types.ts            # Shared TypeScript interfaces
 ├── hooks/
-│   └── useDebtStore.ts     # Zustand store — all business logic, local + Sheets modes
+│   ├── useAuthStore.ts     # Zustand store — sign in, sign up, reset, sign out
+│   └── useDebtStore.ts     # Zustand store — live data and all business logic
 ├── utils/
+│   ├── authErrorMessage.ts # Firebase auth error code → plain message
 │   └── normalizeText.ts    # Lowercase + strip Vietnamese accents for search
 ├── App.tsx                 # Root component + dashboard
 ├── assets/css/index.css    # Global styles + Tailwind theme
 └── components/
     ├── AddTransactionModal.tsx
+    ├── AuthScreen.tsx
     ├── DebtorDetailScreen.tsx
     ├── EditTransactionModal.tsx
     ├── PWAUpdateBanner.tsx
-    ├── SetupGuideModal.tsx
     └── StatusToast.tsx
 ```
 
@@ -184,27 +162,10 @@ src/
 
 ## 8. Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start dev server at `localhost:3000` |
-| `npm run build` | Production build → `dist/` |
+| Command           | Description                          |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Start dev server at `localhost:3000` |
+| `npm run build`   | Production build → `dist/`           |
 | `npm run preview` | Preview the production build locally |
-| `npm run lint` | TypeScript type-check (no emit) |
-| `npm run clean` | Delete `dist/` and `server.js` |
-
----
-
-## 9. Google Sheet Column Schema
-
-The Apps Script expects (and auto-creates) columns in this order:
-
-| Column | Header | Description |
-|---|---|---|
-| A | ID | UUID generated by Apps Script |
-| B | Name | Debtor's name |
-| C | Amount | Positive number (VND) |
-| D | Note | Optional memo |
-| E | Type | `BORROW` or `PAYMENT` |
-| F | CreatedAt | ISO 8601 timestamp |
-
-> If you have an existing sheet from a previous version (before the Note column was added), insert a blank column D and label it `Note` before re-deploying the script.
+| `npm run lint`    | TypeScript type-check (no emit)      |
+| `npm run clean`   | Delete `dist/` and `server.js`       |

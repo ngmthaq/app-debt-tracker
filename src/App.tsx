@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useDebtStore } from './hooks/useDebtStore';
+import { useAuthStore } from './hooks/useAuthStore';
 import {
   Plus,
   Search,
-  RotateCw,
   SlidersHorizontal,
   CheckCircle,
-  Settings,
-  TrendingUp,
+  LogOut,
   ChevronRight,
+  Loader2,
+  TrendingUp,
   HandCoins,
   X,
   ClipboardCopy,
@@ -20,28 +21,38 @@ import { AnimatePresence, motion } from 'motion/react';
 
 // Subcomponents
 import StatusToast from './components/StatusToast';
-import SetupGuideModal from './components/SetupGuideModal';
+import AuthScreen from './components/AuthScreen';
 import AddTransactionModal from './components/AddTransactionModal';
 import DebtorDetailScreen from './components/DebtorDetailScreen';
 import PWAUpdateBanner from './components/PWAUpdateBanner';
 import { normalizeText } from './utils/normalizeText';
 
 export default function App() {
-  const initStore = useDebtStore((state) => state.initStore);
-  const loadAllData = useDebtStore((state) => state.loadAllData);
+  const user = useAuthStore((state) => state.user);
+  const isAuthReady = useAuthStore((state) => state.isAuthReady);
+  const initAuth = useAuthStore((state) => state.initAuth);
+  const signOut = useAuthStore((state) => state.signOut);
+  const startSync = useDebtStore((state) => state.startSync);
+  const stopSync = useDebtStore((state) => state.stopSync);
   const debtors = useDebtStore((state) => state.debtors);
   const isLoading = useDebtStore((state) => state.isLoading);
-  const settings = useDebtStore((state) => state.settings);
   const activeDebtorName = useDebtStore((state) => state.activeDebtorName);
   const markFullyPaid = useDebtStore((state) => state.markFullyPaid);
   const loadHistory = useDebtStore((state) => state.loadHistory);
   const getStats = useDebtStore((state) => state.getStats);
   const showToast = useDebtStore((state) => state.showToast);
-  const getRecordCount = useDebtStore((state) => state.getRecordCount);
+  const recordCount = useDebtStore((state) => state.transactions.length);
   const clearHistory = useDebtStore((state) => state.clearHistory);
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not sign out.', 'error');
+    }
+  };
+
   // Modal open states
-  const [isSetupOpen, setIsSetupOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addModalType, setAddModalType] = useState<'BORROW' | 'PAYMENT'>('BORROW');
   const [addModalPrefilledName, setAddModalPrefilledName] = useState('');
@@ -53,10 +64,18 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'UNPAID' | 'PAID'>('ALL');
 
-  // Trigger store boot
+  // Follow the Firebase session
   useEffect(() => {
-    initStore();
-  }, [initStore]);
+    const unsubscribe = initAuth();
+    return unsubscribe;
+  }, [initAuth]);
+
+  // Listen to this user's data while signed in
+  const uid = user?.uid;
+  useEffect(() => {
+    if (uid) startSync(uid);
+    else stopSync();
+  }, [uid, startSync, stopSync]);
 
   // Lock body scroll when a confirm dialog is open
   useEffect(() => {
@@ -75,10 +94,6 @@ export default function App() {
 
   // Derived dashboard stats
   const stats = getStats();
-
-  // Rows in the active backend, not debtors — the clear dialog names the exact
-  // number of records it is about to destroy.
-  const recordCount = getRecordCount();
 
   // Single source of truth for money rendering, shared by the cards and the
   // clipboard summary so the pasted text always matches what's on screen.
@@ -181,6 +196,26 @@ export default function App() {
     }
   };
 
+  if (!isAuthReady) {
+    return (
+      <div
+        id="auth-loading"
+        className="min-h-screen bg-slate-50 flex items-center justify-center text-indigo-600"
+      >
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <AuthScreen />
+        <StatusToast />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-900 flex justify-center text-slate-800 font-sans selection:bg-indigo-100 select-none">
       {/* Constraints container simulating standalone app boundaries centered gracefully on ultra wide desktop */}
@@ -229,7 +264,7 @@ export default function App() {
                             Debt Tracker
                           </h1>
                           <span className="text-[9px] font-mono font-semibold tracking-widest text-indigo-300 uppercase block mt-0.5">
-                            Google Sheets Powered
+                            {user?.email}
                           </span>
                         </div>
                       </div>
@@ -237,63 +272,15 @@ export default function App() {
                       {/* Actions Right */}
                       <div className="flex items-center gap-2">
                         <button
-                          id="btn-sync-reload"
-                          onClick={() => loadAllData()}
-                          disabled={isLoading}
-                          className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-all active:scale-95 disabled:opacity-50"
-                          title="Sync spreadsheet values"
-                        >
-                          <RotateCw
-                            id="icon-reload"
-                            className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`}
-                          />
-                        </button>
-                        <button
-                          id="btn-settings-setup"
-                          onClick={() => setIsSetupOpen(true)}
+                          id="btn-sign-out"
+                          onClick={handleSignOut}
                           className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-all active:scale-95 flex items-center gap-1 text-[11px] font-medium"
-                          title="Storage configurations"
+                          title="Sign out"
                         >
-                          <Settings className="w-4 h-4" />
-                          <span>Configs</span>
+                          <LogOut className="w-4 h-4" />
+                          <span>Sign out</span>
                         </button>
                       </div>
-                    </div>
-
-                    {/* Connection Indicator Banner */}
-                    <div
-                      id="connection-indicator-card"
-                      onClick={() => setIsSetupOpen(true)}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 select-none cursor-pointer group transition-all mt-4 relative z-10"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {settings.useLocalFallback || !settings.scriptUrl ? (
-                          <>
-                            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse mt-0.5" />
-                            <div>
-                              <span className="text-xs font-bold text-slate-100 flex items-center gap-1">
-                                Demo Cash Ledger Mode
-                              </span>
-                              <p className="text-[10px] text-indigo-200 mt-0.5 leading-none">
-                                Saved locally. Click to sync to Google Sheet
-                              </p>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="w-2 h-2 rounded-full bg-emerald-400 mt-0.5" />
-                            <div className="max-w-50 overflow-hidden">
-                              <span className="text-xs font-bold text-slate-100 flex items-center gap-1">
-                                Sheets Live Connected
-                              </span>
-                              <p className="text-[10px] text-slate-300 mt-0.5 no-scrollbar overflow-x-auto whitespace-nowrap font-mono">
-                                {settings.scriptUrl.substring(0, 30)}...
-                              </p>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
                     </div>
                   </div>
                 </div>
@@ -607,8 +594,6 @@ export default function App() {
         </AnimatePresence>
 
         {/* Global modals rendering stack */}
-        <SetupGuideModal isOpen={isSetupOpen} onClose={() => setIsSetupOpen(false)} />
-
         <AddTransactionModal
           isOpen={isAddOpen}
           onClose={() => setIsAddOpen(false)}
@@ -647,11 +632,8 @@ export default function App() {
                       <span className="font-bold text-rose-600">
                         all {recordCount} transaction{recordCount === 1 ? '' : 's'}
                       </span>{' '}
-                      {settings.useLocalFallback || !settings.scriptUrl
-                        ? 'from your local ledger'
-                        : 'from your Google Sheet'}{' '}
-                      and keeps one row per person with their current balance. Nobody&apos;s debt
-                      changes, but the old entries cannot be recovered.
+                      from your records and keeps one row per person with their current balance.
+                      Nobody&apos;s debt changes, but the old entries cannot be recovered.
                     </p>
                   </div>
                 </div>

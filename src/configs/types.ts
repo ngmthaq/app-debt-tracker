@@ -23,7 +23,4 @@ export interface DashboardStats {
   fullyPaidDebtors: number;
 }
 
-export interface ConnectionSettings {
-  scriptUrl: string; // Google Apps Script URL
-  useLocalFallback: boolean; // Set to true to store in localStorage and work completely standalone
-}
+export type TransactionInput = Pick<Transaction, 'name' | 'amount' | 'note' | 'type'>;
