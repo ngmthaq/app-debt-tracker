@@ -1,0 +1,16 @@
+{
+  "1": "App.tsx",
+  "2": "useDebtStore.ts",
+  "4": "useAuthStore.ts",
+  "5": "CLAUDE.md",
+  "6": "Title: Plan — Clear history per person and for everyone, keep existing debt",
+  "7": "Plan — Replace Apps Script + local mode with Firebase Auth + Firestore",
+  "8": "Findings",
+  "9": "dependencies",
+  "10": "Findings",
+  "12": "devDependencies",
+  "13": "R-03 — Research — Firebase JS SDK (Auth email/password + Firestore) for a React 19 / Vite 6 PWA",
+  "14": "Pipeline run — Firebase Auth + Firestore migration",
+  "15": "Plan v2 — Spec revision: remove sign-up (single user)",
+  "16": "INDEX.md"
+}
