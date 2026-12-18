@@ -1,0 +1,13 @@
+# date: 2026-12-18 · browser console (Claude in Chrome, tab on http://localhost:3000, signed in as the owner)
+## TC-15 — read another uid's path with the app's own Firebase instance (read only)
+const fbMod = await import('/src/configs/firebase.ts');
+const fs = await import('/node_modules/.vite/deps/firebase_firestore.js?v=bc577c5e');  // same URL the app loaded (from performance entries)
+await fs.getDocs(fs.collection(fbMod.db,'users','someone-else-uid','transactions'))
+=> REJECTED name=FirebaseError code=permission-denied msg=Missing or insufficient permissions.
+
+## TC-17 — source check of served /src/components/AuthScreen.tsx (no sign-out was done)
+fetch('/src/components/AuthScreen.tsx') -> 20499 chars
+/create account/i: false · /sign[\s-]?up/i: false · /createUser/i: false
+/register/i: true -> only Vite React-Refresh runtime (RefreshRuntime.register...), not a sign-up
+identifiers found: signIn, resetPassword, ForgotPassword (sign-in + forgot password only)
+Console errors during the whole run: none

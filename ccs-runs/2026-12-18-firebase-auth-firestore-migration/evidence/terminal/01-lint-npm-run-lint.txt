@@ -1,0 +1,7 @@
+$ npm run lint
+# date: 2026-12-18T14:55Z
+
+> app-debt-tracker@0.0.0 lint
+> tsc --noEmit
+
+# exit code: 0

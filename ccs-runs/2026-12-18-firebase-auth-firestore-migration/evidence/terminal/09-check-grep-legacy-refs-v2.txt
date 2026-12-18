@@ -1,0 +1,4 @@
+$ grep -rniE "apps ?script|scriptUrl|useLocalFallback|localStorage|sheets" src/
+# date: 2026-12-18T15:01Z
+# exit code: 1
+# (exit 1 with no output = no matches)

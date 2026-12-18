@@ -1,0 +1,35 @@
+$ git check-ignore .env.example; cat firestore.rules; cat firebase.json
+# date: 2026-12-18T14:56Z
+## git check-ignore .env.example
+# exit code: 1
+## firestore.rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+# exit code: 0
+## firebase.json
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
+# exit code: 0
