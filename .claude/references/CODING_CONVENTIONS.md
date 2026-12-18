@@ -14,7 +14,7 @@ src/
 │   ├── firestore.ts         # all Firestore calls (subscribe, create, update, delete, replace)
 │   └── types.ts             # shared types (Transaction, TransactionInput, Debtor, …)
 ├── hooks/
-│   ├── useAuthStore.ts      # Zustand: user, sign in / reset / sign out
+│   ├── useAuthStore.ts      # Zustand: user, sign in / sign out
 │   └── useDebtStore.ts      # Zustand: live ledger, derived debtors/history/stats, actions
 ├── utils/                   # small pure helpers (normalizeText, authErrorMessage)
 └── components/              # one component per file

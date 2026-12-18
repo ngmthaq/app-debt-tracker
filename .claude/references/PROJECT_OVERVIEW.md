@@ -19,7 +19,7 @@
 
 ### What the app does
 
-- Sign-in screen (email + password, "Forgot password?"). No sign-up in the app; the owner's account is added in the Firebase console.
+- Sign-in screen (email + password). No sign-up or self-service reset: "Forgot password?" only tells the user to ask the admin. Accounts and password resets are managed in the Firebase console.
 - Dashboard of debtors with balance and status (`PAID` / `UNPAID`). Amounts are in VND.
 - Adds `BORROW` (lent) and `PAYMENT` (paid back) transactions. Debtor history: edit, delete, mark fully paid, copy summary, clear history (one person or everyone) while keeping the balance.
 

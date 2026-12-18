@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import {
   onAuthStateChanged,
-  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
@@ -19,7 +18,6 @@ interface AuthState {
 
   initAuth: () => () => void;
   signIn: (email: string, password: string) => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -42,8 +40,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     }),
 
   signIn: (email, password) => run(() => signInWithEmailAndPassword(auth, email.trim(), password)),
-
-  resetPassword: (email) => run(() => sendPasswordResetEmail(auth, email.trim())),
 
   signOut: () => run(() => firebaseSignOut(auth)),
 }));

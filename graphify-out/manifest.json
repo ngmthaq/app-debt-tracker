@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797606020.6320777,
-    "seen": 1797606817.211083,
-    "ast_hash": "76581cfc02513e9f74fb30b24978525f",
+    "mtime": 1797607324.9204097,
+    "seen": 1797607337.8132212,
+    "ast_hash": "1fd498ac8d8b56399d144fe0ca0068f0",
     "semantic_hash": ""
   },
   "docs/2026-10-28-06-05-04-history-desc-multi-amount-accent-search.md": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/components/AuthScreen.tsx": {
-    "mtime": 1797606020.5294793,
-    "seen": 1797606817.2110631,
-    "ast_hash": "da2b3ec29472d4d3b10365321f616909",
+    "mtime": 1797607313.0404134,
+    "seen": 1797607337.813195,
+    "ast_hash": "3277b653ee0843d70078ad5c463df289",
     "semantic_hash": ""
   },
   "src/configs/firebase.ts": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useAuthStore.ts": {
-    "mtime": 1797606019.7859378,
-    "seen": 1797606817.211072,
-    "ast_hash": "6a5941a7befaf3c1160c1db1603f2589",
+    "mtime": 1797607322.501882,
+    "seen": 1797607337.813206,
+    "ast_hash": "c4eaa7f6673fdb25d343b2ef01dbe134",
     "semantic_hash": ""
   },
   "src/utils/authErrorMessage.ts": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "ccs-runs/2026-12-18-firebase-auth-firestore-migration/pipeline.md": {
-    "mtime": 1797606720.3006568,
-    "seen": 1797606817.211094,
-    "ast_hash": "322747fc2d5b2b7cec12d88a21d0ef8d",
+    "mtime": 1797606914.477268,
+    "seen": 1797607337.813233,
+    "ast_hash": "8d644fdec0b9bf4c2c0a335ea5fdd745",
     "semantic_hash": ""
   },
   "ccs-runs/2026-12-18-firebase-auth-firestore-migration/plan-2.md": {
@@ -333,6 +333,18 @@
     "mtime": 1797605848.6452851,
     "seen": 1797606817.2111092,
     "ast_hash": "39c8b3bd6c9b5122d80882e20783d21e",
+    "semantic_hash": ""
+  },
+  ".claude/references/CODING_CONVENTIONS.md": {
+    "mtime": 1797607324.9163487,
+    "seen": 1797607337.813216,
+    "ast_hash": "7872e87231ff0362c984c75a42d3fd95",
+    "semantic_hash": ""
+  },
+  ".claude/references/PROJECT_OVERVIEW.md": {
+    "mtime": 1797607324.918327,
+    "seen": 1797607337.813217,
+    "ast_hash": "8580eae99cecbb3c507cb709d4ebb03e",
     "semantic_hash": ""
   }
 }

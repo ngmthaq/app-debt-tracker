@@ -142,7 +142,7 @@ src/
 │   ├── firestore.ts        # Firestore reads and writes
 │   └── types.ts            # Shared TypeScript interfaces
 ├── hooks/
-│   ├── useAuthStore.ts     # Zustand store — sign in, sign up, reset, sign out
+│   ├── useAuthStore.ts     # Zustand store — sign in, sign out
 │   └── useDebtStore.ts     # Zustand store — live data and all business logic
 ├── utils/
 │   ├── authErrorMessage.ts # Firebase auth error code → plain message

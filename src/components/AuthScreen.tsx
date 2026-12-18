@@ -9,7 +9,6 @@ const inputClass =
 
 export default function AuthScreen() {
   const signIn = useAuthStore((state) => state.signIn);
-  const resetPassword = useAuthStore((state) => state.resetPassword);
   const showToast = useDebtStore((state) => state.showToast);
 
   const [email, setEmail] = useState('');
@@ -30,18 +29,9 @@ export default function AuthScreen() {
     }
   };
 
-  const handleForgotPassword = async () => {
-    setError(null);
-    if (!email.trim()) {
-      setError('Enter your email first.');
-      return;
-    }
-    try {
-      await resetPassword(email);
-      showToast('Password reset email sent.', 'info');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
-    }
+  // Accounts are managed by the admin, so there is no self-service reset.
+  const handleForgotPassword = () => {
+    showToast('Please ask the admin to reset your password.', 'info');
   };
 
   return (
