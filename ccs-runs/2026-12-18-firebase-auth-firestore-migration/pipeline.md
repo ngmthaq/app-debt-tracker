@@ -19,7 +19,7 @@ Firebase project: `app-debt-tracker`.
 | build  | ✅ done         | plan.md, plan-2.md (spec v2: no sign-up); review accepted; TC-01…04 PASS, TC-05, 09–13, 15–17 PASS; TC-06, TC-14 manual for user; TC-07/08 replaced by TC-17 |
 | verify | ⏭ skipped       | browser cases already run inside build (evidence/) |
 | commit | ✅ done         | 47195a6 on main (user chose main, no branch) |
-| ship   | ⬜ not started  |        |
+| ship   | ✅ done         | pushed 47195a6 to main (no PR, user choice); live deploy run 50323761743 success |
 
 ## Notes
 
